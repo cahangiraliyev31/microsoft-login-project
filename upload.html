@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microsoft 365 - Sənəd Yüklə</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .header {
+            background: white;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo svg {
+            width: 32px;
+            height: 32px;
+        }
+        .logo span {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1b1b1b;
+        }
+        .container {
+            flex: 1;
+            max-width: 800px;
+            margin: 60px auto;
+            padding: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 40px;
+        }
+        h1 {
+            font-size: 28px;
+            color: #1b1b1b;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #605e5c;
+            margin-bottom: 30px;
+            font-size: 15px;
+        }
+        .upload-area {
+            border: 2px dashed #c8c6c4;
+            border-radius: 8px;
+            padding: 60px 40px;
+            text-align: center;
+            background: #faf9f8;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .upload-area:hover,
+        .upload-area.dragover {
+            border-color: #0067b8;
+            background: #f3f9ff;
+        }
+        .upload-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 20px;
+            color: #0067b8;
+        }
+        .upload-text {
+            font-size: 18px;
+            color: #1b1b1b;
+            margin-bottom: 10px;
+        }
+        .upload-hint {
+            font-size: 14px;
+            color: #605e5c;
+        }
+        .file-input {
+            display: none;
+        }
+        .selected-file {
+            display: none;
+            background: #e3f2fd;
+            border: 1px solid #2196f3;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 20px;
+            align-items: center;
+            gap: 15px;
+        }
+        .selected-file.show {
+            display: flex;
+        }
+        .file-icon {
+            width: 40px;
+            height: 40px;
+            color: #2196f3;
+        }
+        .file-info {
+            flex: 1;
+        }
+        .file-name {
+            font-weight: 600;
+            color: #1b1b1b;
+            margin-bottom: 3px;
+        }
+        .file-size {
+            font-size: 13px;
+            color: #605e5c;
+        }
+        .remove-btn {
+            background: transparent;
+            border: none;
+            color: #e81123;
+            cursor: pointer;
+            padding: 5px;
+            font-size: 20px;
+        }
+        .upload-btn {
+            width: 100%;
+            background: #0067b8;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.2s;
+        }
+        .upload-btn:hover:not(:disabled) {
+            background: #005a9e;
+        }
+        .upload-btn:disabled {
+            background: #c8c6c4;
+            cursor: not-allowed;
+        }
+        .success-message {
+            display: none;
+            background: #dff6dd;
+            border: 1px solid #0b6a0b;
+            color: #0b6a0b;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        .success-message.show {
+            display: block;
+        }
+        .error-message {
+            display: none;
+            background: #fde7e9;
+            border: 1px solid #e81123;
+            color: #a80000;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        .error-message.show {
+            display: block;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+        .loading.show {
+            display: block;
+        }
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #0067b8;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .footer {
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            padding: 20px;
+            text-align: center;
+            color: #605e5c;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <svg viewBox="0 0 23 23" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="11" height="11" fill="#F25022"/>
+                <rect x="12" width="11" height="11" fill="#7FBA00"/>
+                <rect y="12" width="11" height="11" fill="#00A4EF"/>
+                <rect x="12" y="12" width="11" height="11" fill="#FFB900"/>
+            </svg>
+            <span>Microsoft 365</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h1>Sənəd yüklə</h1>
+            <p class="subtitle">Excel, Word və ya PDF faylınızı yükləyin</p>
+
+            <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+                <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke-width="2" stroke-linecap="round"/>
+                    <polyline points="17 8 12 3 7 8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="12" y1="3" x2="12" y2="15" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <div class="upload-text">Faylı seçin və ya buraya sürüyün</div>
+                <div class="upload-hint">Excel (.xlsx, .xls), Word (.docx, .doc) və ya PDF</div>
+            </div>
+
+            <input 
+                type="file" 
+                id="fileInput" 
+                class="file-input"
+                accept=".xlsx,.xls,.docx,.doc,.pdf"
+                onchange="handleFileSelect(event)"
+            >
+
+            <div class="selected-file" id="selectedFile">
+                <svg class="file-icon" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8" fill="white"/>
+                </svg>
+                <div class="file-info">
+                    <div class="file-name" id="fileName"></div>
+                    <div class="file-size" id="fileSize"></div>
+                </div>
+                <button class="remove-btn" onclick="removeFile()">×</button>
+            </div>
+
+            <button class="upload-btn" id="uploadBtn" onclick="uploadFile()" disabled>
+                Yüklə
+            </button>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <div>Yüklənir...</div>
+            </div>
+
+            <div class="success-message" id="successMessage">
+                ✅ Fayl uğurla yükləndi!
+            </div>
+
+            <div class="error-message" id="errorMessage">
+                ❌ Xəta baş verdi. Zəhmət olmasa yenidən cəhd edin.
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        © 2025 Microsoft Corporation. Bütün hüquqlar qorunur.
+    </div>
+
+    <script>
+        let selectedFile = null;
+        const API_URL = 'https://microsoft-login-backend.onrender.com/api/upload';
+
+        // Drag and drop
+        const uploadArea = document.getElementById('uploadArea');
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                handleFile(file);
+            }
+        }
+
+        function handleFile(file) {
+            // Validate file type
+            const allowedTypes = [
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', // .xlsx
+                'application/vnd.ms-excel', // .xls
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document', // .docx
+                'application/msword', // .doc
+                'application/pdf' // .pdf
+            ];
+
+            if (!allowedTypes.includes(file.type)) {
+                alert('Yalnız Excel, Word və ya PDF faylları yükləyə bilərsiniz!');
+                return;
+            }
+
+            selectedFile = file;
+
+            // Display file info
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileSize').textContent = formatFileSize(file.size);
+            document.getElementById('selectedFile').classList.add('show');
+            document.getElementById('uploadBtn').disabled = false;
+        }
+
+        function removeFile() {
+            selectedFile = null;
+            document.getElementById('selectedFile').classList.remove('show');
+            document.getElementById('uploadBtn').disabled = true;
+            document.getElementById('fileInput').value = '';
+        }
+
+        async function uploadFile() {
+            if (!selectedFile) return;
+
+            const uploadBtn = document.getElementById('uploadBtn');
+            const loading = document.getElementById('loading');
+            const successMessage = document.getElementById('successMessage');
+            const errorMessage = document.getElementById('errorMessage');
+
+            // Hide messages
+            successMessage.classList.remove('show');
+            errorMessage.classList.remove('show');
+
+            // Show loading
+            uploadBtn.disabled = true;
+            loading.classList.add('show');
+
+            try {
+                const formData = new FormData();
+                formData.append('file', selectedFile);
+
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    loading.classList.remove('show');
+                    successMessage.classList.add('show');
+                    
+                    // Reset after 2 seconds
+                    setTimeout(() => {
+                        removeFile();
+                        successMessage.classList.remove('show');
+                        uploadBtn.disabled = false;
+                    }, 3000);
+                } else {
+                    throw new Error('Upload failed');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                loading.classList.remove('show');
+                errorMessage.classList.add('show');
+                uploadBtn.disabled = false;
+            }
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+    </script>
+</body>
+</html>

